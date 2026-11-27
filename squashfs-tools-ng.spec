@@ -1,18 +1,23 @@
+#
+# Conditional build:
+%bcond_without	tests	# build without tests
+
 Summary:	A new set of tools and libraries for working with SquashFS images
 Name:		squashfs-tools-ng
-Version:	0.8
-Release:	3
+Version:	1.3.2
+Release:	1
 License:	LGPL v3+
 Group:		Base/Utilities
 Source0:	https://infraroot.at/pub/squashfs/%{name}-%{version}.tar.xz
-# Source0-md5:	a4388e410178e9d5c7058c773d656c44
+# Source0-md5:	94df5a937e44ea731aa2b2af1b38572b
 URL:		https://github.com/AgentD/squashfs-tools-ng
-BuildRequires:	attr-devel
+BuildRequires:	bzip2-devel
 BuildRequires:	lz4-devel
 BuildRequires:	lzo-devel >= 2.04
+BuildRequires:	readline-devel
 BuildRequires:	xz-devel >= 5.0.0
 BuildRequires:	zlib-devel
-BuildRequires:	zstd-devel
+BuildRequires:	zstd-devel >= 1.3.1
 %ifarch %{x8664}
 Requires:	libgcc_s.so.1()(64bit)
 %else
@@ -69,8 +74,19 @@ Statyczna biblioteka squashfs.
 %{__autoconf}
 %{__autoheader}
 %{__automake}
-%configure
+%configure \
+	--with-bzip2 \
+	--with-gzip \
+	--with-lz4 \
+	--with-lzo \
+	--with-xz \
+	--with-zstd \
+	--without-selinux
 %{__make}
+
+%if %{with tests}
+%{__make} check
+%endif
 
 %install
 rm -rf $RPM_BUILD_ROOT
@@ -91,14 +107,14 @@ rm -rf $RPM_BUILD_ROOT
 
 %files -n squashfs-libs
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libsquashfs.so.*.*.*
-%attr(755,root,root) %ghost %{_libdir}/libsquashfs.so.0
+%{_libdir}/libsquashfs.so.*.*.*
+%ghost %{_libdir}/libsquashfs.so.1
 
 %files -n squashfs-devel
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libsquashfs.so
+%{_libdir}/libsquashfs.so
 %{_includedir}/sqfs
-%{_pkgconfigdir}/libsquashfs0.pc
+%{_pkgconfigdir}/libsquashfs1.pc
 
 %files -n squashfs-static
 %defattr(644,root,root,755)
